@@ -1,0 +1,4 @@
+image,status,time_seconds,output,error
+Angled.jpeg,success,0.248614,results\demo\opencv\Angled_scan.png,
+clear.jpeg,success,0.138507,results\demo\opencv\clear_scan.png,
+Shadow.png,success,0.128323,results\demo\opencv\Shadow_scan.png,
