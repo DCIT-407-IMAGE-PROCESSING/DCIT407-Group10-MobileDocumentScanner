@@ -3,7 +3,7 @@
 Usage (from the project root):
     python scripts/failure_cases.py                    # simulated hard cases
     python scripts/failure_cases.py --photos data/real # plus real photos in a folder
-Green = contour, red = Hough, blue = brightness fallback.
+Green = contour, red = Hough, blue = brightness fallback, yellow = scratch Canny.
 """
 import argparse, sys
 from pathlib import Path
@@ -17,7 +17,8 @@ from src.synthetic import make_sample  # noqa: E402
 
 METHODS = [("contour", C.find_corners_opencv, (0, 200, 0)),
            ("hough", C.find_corners_hough, (0, 0, 255)),
-           ("fallback", C.find_page_fallback, (255, 0, 0))]
+           ("fallback", C.find_page_fallback, (255, 0, 0)),
+           ("scratch", C.find_corners_scratch, (0, 200, 255))]
 
 
 def cases(seed):
@@ -64,7 +65,7 @@ def panel(name, gray, gt):
     for i, (label, detect, colour) in enumerate(METHODS):
         pred = detect(gray)
         if pred is not None:
-            cv2.polylines(vis, [pred.astype(np.int32)], True, colour, max(2, 8 - 3 * i))
+            cv2.polylines(vis, [pred.astype(np.int32)], True, colour, max(2, 11 - 3 * i))
         if pred is None:
             notes.append(f"{label}: none")
         elif gt is None:
@@ -74,7 +75,8 @@ def panel(name, gray, gt):
     vis = cv2.resize(vis, (640, int(640 * vis.shape[0] / vis.shape[1])))
     vis = cv2.copyMakeBorder(vis, 60, 0, 0, 0, cv2.BORDER_CONSTANT, value=(255, 255, 255))
     for row, text in enumerate([name, " | ".join(notes)]):
-        cv2.putText(vis, text, (8, 24 + 26 * row), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1, cv2.LINE_AA)
+        size = min(0.6, 620 / cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 1, 1)[0][0])
+        cv2.putText(vis, text, (8, 24 + 26 * row), cv2.FONT_HERSHEY_SIMPLEX, size, (0, 0, 0), 1, cv2.LINE_AA)
     print(f"{name:20s}", " | ".join(notes))
     return vis
 

@@ -1,3 +1,4 @@
 method,images,success_rate,mean_err_px,median_err_px,mean_iou,mean_ms
-contour,30,1.0,2.415,2.389,0.987,5.44
-hough,30,1.0,2.807,2.595,0.99,20.101
+contour,30,1.0,2.415,2.389,0.987,5.403
+hough,30,1.0,2.807,2.595,0.99,21.088
+scratch,30,1.0,2.421,2.402,0.987,182.336
