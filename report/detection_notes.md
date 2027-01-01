@@ -22,17 +22,21 @@ Canny, blur, closing and convexity checks use OpenCV; the Hough transform and qu
 |---|---|---|---|---|
 | Contour | 30/30 | 2.4 | 0.987 | about 5 |
 | Hough | 30/30 | 2.8 | 0.990 | about 19 |
+| Scratch Canny + contours | 30/30 | 2.4 | 0.987 | about 130 to 180 |
+
+The scratch detector uses our NumPy `canny()`; contour tracing and polygon fitting are OpenCV.
+It matches the OpenCV contour accuracy but is much slower.
 
 Times depend on the machine.
 
 ## Simulated failure cases (successes out of 30)
-| Case | Contour | Hough | Brightness fallback | Why |
-|---|---|---|---|---|
-| Baseline | 30 | 30 | 28 | |
-| White on white | 0 | 2 | 0 | Almost no gradient between page and desk |
-| Cluttered background | 3 | 23 | 1 | Clutter merges with the outline; long straight sides still collect votes |
-| Curled page | 16 | 0 | 30 | Sides are curves, so they are not straight lines |
-| Occluded corner | 1 | 30 | 16 | Contour loses the shape; Hough extends the sides and intersects them |
+| Case | Contour | Hough | Brightness fallback | Scratch | Why |
+|---|---|---|---|---|---|
+| Baseline | 30 | 30 | 28 | 30 | |
+| White on white | 0 | 2 | 0 | 0 | Almost no gradient between page and desk |
+| Cluttered background | 3 | 23 | 1 | 3 | Clutter merges with the outline; long straight sides still collect votes |
+| Curled page | 16 | 0 | 30 | 16 | Sides are curves, so they are not straight lines |
+| Occluded corner | 1 | 30 | 16 | 1 | Contour loses the shape; Hough extends the sides and intersects them |
 
 ## Fallback
 If contours find nothing, the pipeline now tries brightness segmentation (Otsu mask, largest blob,
