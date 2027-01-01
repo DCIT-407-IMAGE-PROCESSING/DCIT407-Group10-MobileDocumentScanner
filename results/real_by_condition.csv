@@ -1,0 +1,8 @@
+condition,images,contour,hough,pipeline
+angled,1,0.0,1.0,0.0
+cluttered,3,1.0,1.0,1.0
+curled,3,1.0,1.0,1.0
+normal,5,1.0,1.0,1.0
+occluded,3,0.0,1.0,0.0
+shadow,4,1.0,1.0,1.0
+white_on_white,3,0.0,0.0,0.0

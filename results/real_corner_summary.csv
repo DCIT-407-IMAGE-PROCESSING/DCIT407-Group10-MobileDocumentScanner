@@ -1,0 +1,4 @@
+method,images,found,success_rate,mean_err_px,median_err_px,mean_iou,mean_ms
+contour,22,18,0.682,21.683,2.829,0.748,2.342
+hough,22,19,0.864,3.802,2.889,0.851,20.909
+pipeline,22,22,0.682,37.893,3.097,0.867,2.479
