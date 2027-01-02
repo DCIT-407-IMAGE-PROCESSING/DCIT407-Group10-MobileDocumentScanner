@@ -1,4 +1,4 @@
 image,status,time_seconds,output,error
-Angled.jpeg,success,0.677183,results\demo\scratch\Angled_scan.png,
-clear.jpeg,success,0.613547,results\demo\scratch\clear_scan.png,
-Shadow.png,success,0.765481,results\demo\scratch\Shadow_scan.png,
+Angled.jpeg,success,0.87979,results\demo\scratch\Angled_scan.png,
+clear.jpeg,success,0.592441,results\demo\scratch\clear_scan.png,
+Shadow.png,success,0.675507,results\demo\scratch\Shadow_scan.png,
