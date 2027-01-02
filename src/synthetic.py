@@ -38,6 +38,21 @@ def add_hard_shadows(img, mask, rng):
     return np.where(mask, img * light, img)
 
 
+def make_hard_background(bg, rng):
+    """Return either an almost-white or a cluttered background."""
+    H, W = bg.shape
+    if rng.random() < 0.5:                     
+        white = rng.uniform(200, 235)
+        return white + rng.normal(0, 4, (H, W)).astype(np.float32)
+    bg = bg.copy()
+    for _ in range(40):                         
+        x, y = int(rng.integers(0, W)), int(rng.integers(0, H))
+        w, h = int(rng.integers(20, 250)), int(rng.integers(10, 120))
+        shade = int(rng.integers(0, 256))
+        cv2.rectangle(bg, (x, y), (x + w, y + h), shade, -1)
+    return bg
+
+
 def make_sample(rng, W=1280, H=960, hard=False):
     page = render_page(rng)
     gt_bin = np.where(page < 128, 0, 255).astype(np.uint8)
@@ -52,6 +67,8 @@ def make_sample(rng, W=1280, H=960, hard=False):
     Hm = cv2.getPerspectiveTransform(src, dst.astype(np.float32))
     bg = np.full((H, W), int(rng.integers(60, 140)), np.float32)
     bg += rng.normal(0, 6, (H, W))
+    if hard:
+        bg = make_hard_background(bg, rng)
     warped = cv2.warpPerspective(page, Hm, (W, H)).astype(np.float32)
     mask = cv2.warpPerspective(np.full((PH, PW), 255, np.uint8), Hm, (W, H)) > 0
     img = np.where(mask, warped, bg)
