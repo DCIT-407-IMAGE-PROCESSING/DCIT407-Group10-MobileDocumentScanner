@@ -62,6 +62,7 @@ def make_sample(rng, W=1280, H=960, hard=False):
     img = np.where(mask, img * (1 - rng.uniform(0.2, 0.5) * g), img)
     if hard:
         img = add_hard_shadows(img, mask, rng)
+        img = cv2.GaussianBlur(img, (0, 0), rng.uniform(0.8, 2.0))
     img += rng.normal(0, 4, img.shape)
     return np.clip(img, 0, 255).astype(np.uint8), page, gt_bin, dst
 
