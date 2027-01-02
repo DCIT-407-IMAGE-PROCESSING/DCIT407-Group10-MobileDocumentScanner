@@ -21,7 +21,24 @@ def render_page(rng):
     return page
 
 
-def make_sample(rng, W=1280, H=960):
+def add_hard_shadows(img, mask, rng):
+    """Darken parts of the page with 2-3 strong, soft-edged shadows."""
+    H, W = img.shape
+    light = np.ones((H, W), np.float32)   
+    ys, xs = np.nonzero(mask)             
+    for _ in range(rng.integers(2, 4)):
+        i = rng.integers(len(xs))        
+        shadow = np.zeros((H, W), np.float32)
+        axes = (int(rng.integers(100, 300)), int(rng.integers(60, 200)))
+        angle = float(rng.uniform(0, 180))
+        cv2.ellipse(shadow, (int(xs[i]), int(ys[i])), axes, angle, 0, 360, 1.0, -1)
+        shadow = cv2.GaussianBlur(shadow, (0, 0), 15)   
+        light *= 1 - rng.uniform(0.3, 0.6) * shadow     
+    light = np.maximum(light, 0.3)        
+    return np.where(mask, img * light, img)
+
+
+def make_sample(rng, W=1280, H=960, hard=False):
     page = render_page(rng)
     gt_bin = np.where(page < 128, 0, 255).astype(np.uint8)
     src = np.float32([[0, 0], [PW - 1, 0], [PW - 1, PH - 1], [0, PH - 1]])
@@ -43,6 +60,8 @@ def make_sample(rng, W=1280, H=960):
     g = xx * np.cos(ang) + yy * np.sin(ang)
     g = (g - g.min()) / (g.max() - g.min())
     img = np.where(mask, img * (1 - rng.uniform(0.2, 0.5) * g), img)
+    if hard:
+        img = add_hard_shadows(img, mask, rng)
     img += rng.normal(0, 4, img.shape)
     return np.clip(img, 0, 255).astype(np.uint8), page, gt_bin, dst
 
